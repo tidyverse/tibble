@@ -1,5 +1,46 @@
 # Changelog
 
+## tibble 3.3.1.9034
+
+### Chore
+
+- Auto-update from GitHub Actions.
+
+  Run: <https://github.com/tidyverse/tibble/actions/runs/46986997549>
+
+## tibble 3.3.1.9033
+
+### Chore
+
+- Auto-update from GitHub Actions.
+
+  Run: <https://github.com/tidyverse/tibble/actions/runs/45791790253>
+
+## tibble 3.3.1.9032
+
+### Chore
+
+- Auto-update from GitHub Actions.
+
+  Run: <https://github.com/tidyverse/tibble/actions/runs/38014199307>
+
+## tibble 3.3.1.9031
+
+### Continuous integration
+
+- Run coverage checks after pkgdown push.
+
+### Documentation
+
+- Autolink the inline code in the README’s prose
+  ([@krlmlr](https://github.com/krlmlr),
+  [\#1702](https://github.com/tidyverse/tibble/issues/1702)).
+
+### Uncategorized
+
+- Feat(ci): Render `README.md` and `index.md` in CI
+  (cynkra/cynkratemplate#118).
+
 ## tibble 3.3.1.9030
 
 - Refactor(ci): Serve the revdep scripts with the actions instead of
