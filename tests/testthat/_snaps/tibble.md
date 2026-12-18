@@ -1,3 +1,27 @@
+# column evaluation errors identify the column and keep the cause
+
+    Code
+      tibble(x = stop("broken column"))
+    Condition
+      Error in `tibble()`:
+      ! Failed to evaluate column `x`.
+      Caused by error:
+      ! broken column
+    Code
+      tibble(1, stop("unnamed column"))
+    Condition
+      Error in `tibble()`:
+      ! Failed to evaluate column at position 2.
+      Caused by error:
+      ! unnamed column
+    Code
+      tibble_row(y = stop("broken row column"))
+    Condition
+      Error in `tibble_row()`:
+      ! Failed to evaluate column `y`.
+      Caused by error:
+      ! broken row column
+
 # output test
 
     Code

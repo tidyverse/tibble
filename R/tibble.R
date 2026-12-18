@@ -241,7 +241,12 @@ tibble_quos <- function(
   first_size <- .rows
 
   for (j in seq_along(xs)) {
-    res <- eval_tidy(xs[[j]], mask)
+    res <- withCallingHandlers(
+      eval_tidy(xs[[j]], mask),
+      error = function(cnd) {
+        abort_column_eval(j, given_col_names[[j]], cnd, call)
+      }
+    )
 
     if (!is.null(res)) {
       # Single-row mode: Vectors must be length one,
@@ -371,6 +376,15 @@ vectbl_recycle_rows <- function(x, n, j, name, call = caller_env()) {
 }
 
 # Errors ------------------------------------------------------------------
+
+abort_column_eval <- function(j, name, parent, call) {
+  desc <- if (name == "") paste("at position", j) else tick(name)
+  tibble_abort(
+    paste0("Failed to evaluate column ", desc, "."),
+    call = call,
+    parent = parent
+  )
+}
 
 abort_tibble_row_size_one <- function(j, name, size, call = caller_env()) {
   if (name != "") {
