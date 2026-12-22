@@ -71,6 +71,17 @@ test_that("names<-()", {
   )
 })
 
+test_that("unname() warns when using the RStudio workaround", {
+  withr::local_envvar(c(RSTUDIO = "1"))
+  withr::local_options(rlib_warning_verbosity = "verbose")
+
+  expect_warning(
+    out <- unname(tibble(a = 1, b = 2)),
+    class = "tibble_warning_null_names"
+  )
+  expect_null(names(out))
+})
+
 test_that("output test", {
   skip_if_not_installed("testthat", "3.0.0.9000")
 
