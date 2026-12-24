@@ -230,7 +230,9 @@ tibble_quos <- function(
   # Evaluate each column in turn
   col_names <- given_col_names <- names2(xs)
   empty_col_names <- which(col_names == "")
-  col_names[empty_col_names] <- names(quos_auto_name(xs[empty_col_names]))
+  if (has_length(empty_col_names)) {
+    col_names[empty_col_names] <- names(quos_auto_name(xs[empty_col_names]))
+  }
   lengths <- rep_along(xs, 0L)
 
   output <- rep_along(xs, list(NULL))
@@ -313,11 +315,6 @@ tibble_quos <- function(
 }
 
 check_valid_col <- function(x, name, pos, call) {
-  # Avoid wrapping in a list in the common case
-  if (is_valid_col(x)) {
-    return(make_valid_col(x))
-  }
-
   if (name == "") {
     ret <- check_valid_cols(list(x), pos = pos, call = call)
   } else {
