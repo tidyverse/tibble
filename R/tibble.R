@@ -313,6 +313,11 @@ tibble_quos <- function(
 }
 
 check_valid_col <- function(x, name, pos, call) {
+  # Avoid wrapping in a list in the common case
+  if (is_valid_col(x)) {
+    return(make_valid_col(x))
+  }
+
   if (name == "") {
     ret <- check_valid_cols(list(x), pos = pos, call = call)
   } else {
@@ -346,6 +351,11 @@ splice_dfs <- function(x) {
   # Avoiding .ptype argument to vec_c()
   if (is_empty(x)) {
     return(list())
+  }
+
+  # Only unnamed data frames need splicing, they are marked with an empty name
+  if (!("" %in% names(x))) {
+    return(x)
   }
 
   x <- imap(x, function(.x, .y) {
