@@ -1102,10 +1102,14 @@ test_that("[.tbl_df slices the rows of all column types", {
     rcrd = vctrs::new_rcrd(list(x = 1:3, y = 4:6))
   )
 
-  out <- x[c(3, NA, 1), ]
-  expect_s3_class(out, "tbl_df")
-  expect_identical(nrow(out), 3L)
-  for (col in names(x)) {
-    expect_identical(out[[col]], vctrs::vec_slice(x[[col]], c(3L, NA, 1L)))
-  }
+  expect_identical(
+    x[c(3, NA, 1), ],
+    tibble(
+      named = vctrs::vec_slice(c(a = 1, b = 2, c = 3), c(3L, NA, 1L)),
+      list = list(NULL, NULL, 1),
+      df = tibble(x = c(3L, NA, 1L)),
+      matrix = matrix(c(3L, NA, 1L, 6L, NA, 4L), nrow = 3),
+      rcrd = vctrs::new_rcrd(list(x = c(3L, NA, 1L), y = c(6L, NA, 4L)))
+    )
+  )
 })
