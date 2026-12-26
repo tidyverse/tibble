@@ -165,6 +165,11 @@ lst_to_tibble <- function(
 }
 
 check_valid_cols <- function(x, pos = NULL, call = caller_env()) {
+  # Expressions aren't vectors, they are converted below
+  if (vctrs::list_all_vectors(x)) {
+    return(invisible(x))
+  }
+
   names_x <- names2(x)
 
   is_xd <- which(!map_lgl(x, is_valid_col))
