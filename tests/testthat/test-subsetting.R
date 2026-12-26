@@ -1092,3 +1092,24 @@ test_that("[[<- restores class", {
   expect_s3_class(df, "grouped_df")
   expect_identical(dplyr::group_data(df)$cyl, c(0, 1))
 })
+
+test_that("[.tbl_df slices the rows of all column types", {
+  x <- tibble(
+    named = c(a = 1, b = 2, c = 3),
+    list = list(1, "b", NULL),
+    df = tibble(x = 1:3),
+    matrix = matrix(1:6, nrow = 3),
+    rcrd = vctrs::new_rcrd(list(x = 1:3, y = 4:6))
+  )
+
+  expect_identical(
+    x[c(3, NA, 1), ],
+    tibble(
+      named = vctrs::vec_slice(c(a = 1, b = 2, c = 3), c(3L, NA, 1L)),
+      list = list(NULL, NULL, 1),
+      df = tibble(x = c(3L, NA, 1L)),
+      matrix = matrix(c(3L, NA, 1L, 6L, NA, 4L), nrow = 3),
+      rcrd = vctrs::new_rcrd(list(x = c(3L, NA, 1L), y = c(6L, NA, 4L)))
+    )
+  )
+})

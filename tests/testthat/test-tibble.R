@@ -175,6 +175,18 @@ test_that("auto-splicing anonymous tibbles (#581)", {
   )
 })
 
+test_that("only unnamed data frames are spliced", {
+  df <- tibble(a = 1, b = 2)
+  expect_identical(
+    tibble(x = df, y = 3),
+    new_tibble(list(x = df, y = 3), nrow = 1)
+  )
+  expect_identical(
+    tibble(x = df, df),
+    new_tibble(list(x = df, a = 1, b = 2), nrow = 1)
+  )
+})
+
 test_that("can coerce list data.frame or array (#416)", {
   expect_identical(
     as_tibble(list(x = trees)),
