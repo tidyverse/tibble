@@ -43,14 +43,12 @@ test_that("names<-()", {
 
   scoped_lifecycle_warnings()
 
-  if (!is_rstudio()) {
-    suppressWarnings(
-      expect_warning(
-        set_tbl_names(NULL),
-        class = "lifecycle_warning_deprecated"
-      )
+  suppressWarnings(
+    expect_warning(
+      set_tbl_names(NULL),
+      class = "lifecycle_warning_deprecated"
     )
-  }
+  )
 
   # Two warnings, require testthat > 2.3.2:
   suppressWarnings(
@@ -69,6 +67,16 @@ test_that("names<-()", {
     expect_identical(set_tbl_names(3:4), new_tbl(3:4)),
     class = "lifecycle_warning_deprecated"
   )
+})
+
+test_that("unname() gives the same result inside and outside RStudio", {
+  scoped_lifecycle_silence()
+
+  outside <- withr::with_envvar(c(RSTUDIO = NA), unname(tibble(a = 1, b = 2)))
+  inside <- withr::with_envvar(c(RSTUDIO = "1"), unname(tibble(a = 1, b = 2)))
+
+  expect_identical(inside, outside)
+  expect_identical(names(inside), rep(NA_character_, 2))
 })
 
 test_that("output test", {

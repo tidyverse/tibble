@@ -18,7 +18,3 @@ safe_match <- match
 nchar_width <- function(x) {
   nchar(x, type = "width")
 }
-
-is_rstudio <- function() {
-  !is.na(Sys.getenv("RSTUDIO", unset = NA))
-}

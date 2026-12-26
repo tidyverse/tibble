@@ -74,12 +74,6 @@ as.data.frame.tbl_df <- function(x, row.names = NULL, optional = FALSE, ...) {
 
 #' @export
 `names<-.tbl_df` <- function(x, value) {
-  # workaround for RStudio v1.1, which relies on the ability to set data.frame names to NULL
-  if (is.null(value) && is_rstudio()) {
-    attr(x, "names") <- NULL
-    return(x)
-  }
-
   if (is.null(value)) {
     deprecate_soft("3.0.0", "tibble::`names<-`(value = 'can\\'t be NULL')")
 
