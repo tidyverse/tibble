@@ -230,7 +230,9 @@ tibble_quos <- function(
   # Evaluate each column in turn
   col_names <- given_col_names <- names2(xs)
   empty_col_names <- which(col_names == "")
-  col_names[empty_col_names] <- names(quos_auto_name(xs[empty_col_names]))
+  if (has_length(empty_col_names)) {
+    col_names[empty_col_names] <- names(quos_auto_name(xs[empty_col_names]))
+  }
   lengths <- rep_along(xs, 0L)
 
   output <- rep_along(xs, list(NULL))
@@ -346,6 +348,11 @@ splice_dfs <- function(x) {
   # Avoiding .ptype argument to vec_c()
   if (is_empty(x)) {
     return(list())
+  }
+
+  # Only unnamed data frames need splicing, they are marked with an empty name
+  if (!("" %in% names(x))) {
+    return(x)
   }
 
   x <- imap(x, function(.x, .y) {

@@ -1,6 +1,6 @@
 Package: tibble
 Title: Simple Data Frames
-Version: 3.3.1.9032
+Version: 3.3.1.9035
 Authors@R: c(
     person("Kirill", "Müller", , "kirill@cynkra.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-1416-3412")),
@@ -52,16 +52,17 @@ Suggests:
     tidyr,
     withr
 VignetteBuilder: 
-    knitr
+    knitr,
+    rmarkdown
 Config/autostyle/rmd: false
 Config/autostyle/scope: line_breaks
 Config/autostyle/strict: true
 Config/Needs/readme: data.table
 Config/Needs/website: tidyverse/tidytemplate
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: vignette-formats, as_tibble, add, invariants
 Config/usethis/last-upkeep: 2025-06-07
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.1.9000

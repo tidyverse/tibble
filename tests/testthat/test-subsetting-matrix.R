@@ -22,3 +22,35 @@ test_that("[<-.tbl_df supports subsetting with a logical matrix (#649)", {
     foo[m] <- 1
   })
 })
+
+test_that("[<-.tbl_df with logical matrix keeps class and attributes", {
+  x <- new_tibble(
+    list(a = c(1, NA), b = c(NA, 2), c = c("x", "y")),
+    nrow = 2,
+    foo = "bar",
+    class = "my_tbl"
+  )
+  expected <- new_tibble(
+    list(a = c(1, 0), b = c(0, 2), c = c("x", "y")),
+    nrow = 2,
+    foo = "bar",
+    class = "my_tbl"
+  )
+
+  y <- x
+  y[is.na(y)] <- 0
+  expect_identical(y, expected)
+
+  # No cell selected
+  y[is.na(y)] <- 1
+  expect_identical(y, expected)
+})
+
+test_that("[<-.tbl_df with logical matrix keeps row names if no cell is selected", {
+  x <- tibble(a = 1:2)
+  attr(x, "row.names") <- c("r1", "r2")
+
+  y <- x
+  y[matrix(FALSE, 2, 1)] <- 0L
+  expect_identical(y, x)
+})
