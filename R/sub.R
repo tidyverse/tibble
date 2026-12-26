@@ -193,7 +193,8 @@ NULL
     nrow <- fast_nrow(x)
   } else {
     i <- vectbl_as_row_index(i, x, i_arg)
-    xo <- lapply(xo, vec_slice, i = i)
+    # Slicing a bare data frame validates `i` only once, not once per column
+    xo <- vec_slice(new_data_frame(unclass(xo), n = fast_nrow(x)), i)
     nrow <- length(i)
   }
 
