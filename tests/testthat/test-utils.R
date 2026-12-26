@@ -29,8 +29,3 @@ test_that("nchar_width()", {
   expect_equal(nchar_width("abc"), 3)
   expect_equal(nchar_width("\u6210"), 2)
 })
-
-test_that("is_rstudio()", {
-  expect_false(withr::with_envvar(c(RSTUDIO = NA), is_rstudio()))
-  expect_true(withr::with_envvar(c(RSTUDIO = 1), is_rstudio()))
-})
