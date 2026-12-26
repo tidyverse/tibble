@@ -242,61 +242,73 @@ tibble_quos <- function(
 
   first_size <- .rows
 
-  for (j in seq_along(xs)) {
-    res <- eval_tidy(xs[[j]], mask)
+  # Setting up the handler is expensive, one call covers all columns.
+  # It handles only errors in the expressions, not in the checks of the results.
+  evaluating <- FALSE
+  withCallingHandlers(
+    for (j in seq_along(xs)) {
+      evaluating <- TRUE
+      res <- eval_tidy(xs[[j]], mask)
+      evaluating <- FALSE
 
-    if (!is.null(res)) {
-      # Single-row mode: Vectors must be length one,
-      # non-vectors are wrapped in a list (which is length one by definition)
-      if (single_row) {
-        if (vec_is(res)) {
-          if (vec_size(res) != 1) {
-            abort_tibble_row_size_one(j, given_col_names[[j]], vec_size(res))
+      if (!is.null(res)) {
+        # Single-row mode: Vectors must be length one,
+        # non-vectors are wrapped in a list (which is length one by definition)
+        if (single_row) {
+          if (vec_is(res)) {
+            if (vec_size(res) != 1) {
+              abort_tibble_row_size_one(j, given_col_names[[j]], vec_size(res))
+            }
+          } else {
+            res <- list(res)
           }
         } else {
-          res <- list(res)
+          # 657
+          res <- check_valid_col(res, col_names[[j]], j, call)
+
+          lengths[[j]] <- current_size <- vec_size(res)
+          if (is.null(first_size)) {
+            first_size <- current_size
+          } else if (first_size == 1L && current_size != 1L) {
+            idx_to_fix <- seq2(1L, j - 1L)
+            output[idx_to_fix] <- fixed_output <-
+              map(output[idx_to_fix], vec_recycle, current_size)
+
+            # Refill entire data mask
+            map2(
+              output[idx_to_fix],
+              col_names[idx_to_fix],
+              add_to_env2,
+              env = env
+            )
+
+            first_size <- current_size
+          } else {
+            res <- vectbl_recycle_rows(
+              res,
+              first_size,
+              j,
+              given_col_names[[j]],
+              call
+            )
+          }
         }
-      } else {
-        # 657
-        res <- check_valid_col(res, col_names[[j]], j, call)
 
-        lengths[[j]] <- current_size <- vec_size(res)
-        if (is.null(first_size)) {
-          first_size <- current_size
-        } else if (first_size == 1L && current_size != 1L) {
-          idx_to_fix <- seq2(1L, j - 1L)
-          output[idx_to_fix] <- fixed_output <-
-            map(output[idx_to_fix], vec_recycle, current_size)
-
-          # Refill entire data mask
-          map2(
-            output[idx_to_fix],
-            col_names[idx_to_fix],
-            add_to_env2,
-            env = env
-          )
-
-          first_size <- current_size
-        } else {
-          res <- vectbl_recycle_rows(
-            res,
-            first_size,
-            j,
-            given_col_names[[j]],
-            call
-          )
-        }
+        output[[j]] <- res
+        col_names[[j]] <- add_to_env2(
+          res,
+          given_col_names[[j]],
+          col_names[[j]],
+          env
+        )
       }
-
-      output[[j]] <- res
-      col_names[[j]] <- add_to_env2(
-        res,
-        given_col_names[[j]],
-        col_names[[j]],
-        env
-      )
+    },
+    error = function(cnd) {
+      if (evaluating) {
+        abort_column_eval(j, given_col_names[[j]], cnd, call)
+      }
     }
-  }
+  )
 
   names(output) <- col_names
 
@@ -378,6 +390,15 @@ vectbl_recycle_rows <- function(x, n, j, name, call = caller_env()) {
 }
 
 # Errors ------------------------------------------------------------------
+
+abort_column_eval <- function(j, name, parent, call) {
+  desc <- if (name == "") paste("at position", j) else tick(name)
+  tibble_abort(
+    paste0("Failed to evaluate column ", desc, "."),
+    call = call,
+    parent = parent
+  )
+}
 
 abort_tibble_row_size_one <- function(j, name, size, call = caller_env()) {
   if (name != "") {

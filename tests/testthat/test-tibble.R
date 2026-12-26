@@ -259,6 +259,18 @@ test_that("is_tibble", {
   expect_identical(is.tibble(trees), is_tibble(trees))
 })
 
+test_that("column evaluation errors identify the column and keep the cause", {
+  expect_snapshot(error = TRUE, {
+    tibble(x = stop("broken column"))
+    tibble(1, stop("unnamed column"))
+    tibble_row(y = stop("broken row column"))
+  })
+
+  cnd <- catch_cnd(tibble(x = abort("broken column", "test_column_error")))
+  expect_s3_class(cnd, "tibble_error_column_eval")
+  expect_s3_class(cnd$parent, "test_column_error")
+})
+
 test_that("output test", {
   expect_snapshot(error = TRUE, {
     tibble(a = 1, a = 1)
