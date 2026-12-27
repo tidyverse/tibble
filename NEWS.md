@@ -1,5 +1,16 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# tibble 3.3.1.9036
+
+## Performance
+
+- Speed up `x[is.na(x)] <- value` for tibbles (@billdenney, #1714).
+
+- Speed up `x[i, ]` for tibbles with many columns (@billdenney, #1715).
+
+- Speed up `tibble()` and `as_tibble()` (@billdenney, #1713).
+
+
 # tibble 3.3.1.9035
 
 ## Features
